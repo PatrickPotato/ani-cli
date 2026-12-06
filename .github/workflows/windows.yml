@@ -1,0 +1,92 @@
+name: Windows support checks
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ani-cli
+      - ani-cli-core
+      - ani-cli.cmd
+      - ani-cli.ps1
+      - tests/**
+      - .github/workflows/windows.yml
+  pull_request:
+    paths:
+      - ani-cli
+      - ani-cli-core
+      - ani-cli.cmd
+      - ani-cli.ps1
+      - tests/**
+      - .github/workflows/windows.yml
+
+jobs:
+  git-bash:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run shell and Windows compatibility tests
+        shell: bash
+        run: ./tests/sanity.sh --syntax
+
+      - name: Verify Scoop Git for Windows bootstrap
+        shell: powershell
+        run: |
+          if (-not (Get-Command scoop -ErrorAction SilentlyContinue)) {
+            Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+            Invoke-RestMethod -Uri https://get.scoop.sh | Invoke-Expression
+          }
+          scoop install git
+          if ($LASTEXITCODE -ne 0) {
+            throw "Scoop could not install Git for Windows"
+          }
+          $gitRoot = (scoop prefix git).Trim()
+          $bashPath = Join-Path $gitRoot "bin\bash.exe"
+          if (-not (Test-Path $bashPath)) {
+            throw "Scoop Git does not contain the expected Git Bash runtime: $bashPath"
+          }
+          $bucketList = scoop bucket list | Out-String
+          if ($bucketList -notmatch '(?m)^extras\s') {
+            scoop bucket add extras
+            if ($LASTEXITCODE -ne 0) {
+              throw "Scoop could not add the extras bucket after installing Git"
+            }
+          }
+          scoop install mpv
+          if ($LASTEXITCODE -ne 0) {
+            throw "Scoop could not install mpv"
+          }
+          $env:GIT_INSTALL_ROOT = $gitRoot
+          $version = & .\ani-cli.ps1 -V
+          if ($version -ne "3.0.10") {
+            throw "The launcher did not use Scoop Git correctly: $version"
+          }
+
+          & $bashPath ./tests/sanity.sh --syntax
+          if ($LASTEXITCODE -ne 0) {
+            throw "The shell compatibility smoke test failed"
+          }
+
+      - name: Run the Windows launcher from PowerShell
+        shell: powershell
+        run: |
+          $version = & .\ani-cli.ps1 -V
+          if ($version -ne "3.0.10") {
+            throw "Unexpected ani-cli version: $version"
+          }
+
+      - name: Verify launcher argument forwarding
+        shell: powershell
+        run: |
+          $testDir = Join-Path $env:RUNNER_TEMP "ani-cli-launcher"
+          New-Item -ItemType Directory -Force -Path $testDir | Out-Null
+          Copy-Item .\ani-cli.ps1 $testDir
+          @'
+          printf '<%s>\n' "$@"
+          '@ | Set-Content -Encoding ascii -NoNewline (Join-Path $testDir "ani-cli-core")
+          $arguments = & (Join-Path $testDir "ani-cli.ps1") "one piece" -e 1
+          $expected = @("<one piece>", "<-e>", "<1>")
+          if (Compare-Object $expected $arguments) {
+            throw "Launcher did not preserve arguments: $($arguments -join ', ')"
+          }

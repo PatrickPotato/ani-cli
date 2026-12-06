@@ -1,0 +1,18 @@
+#!/bin/sh
+
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ -x "$script_dir/ani-cli-core" ]; then
+    target="$script_dir/ani-cli-core"
+elif [ -x "$script_dir/../libexec/ani-cli/ani-cli-core" ]; then
+    target="$script_dir/../libexec/ani-cli/ani-cli-core"
+elif [ -x "/usr/lib/ani-cli/ani-cli-core" ]; then
+    target="/usr/lib/ani-cli/ani-cli-core"
+else
+    printf '%s\n' "No se encontró el script principal de ani-cli." >&2
+    exit 1
+fi
+
+export ANI_CLI_NAME="ani-cli"
+export ANI_CLI_LOG_TAG="ani-cli"
+export ANI_CLI_STATE_NAME="ani-cli"
+exec "$target" "$@"

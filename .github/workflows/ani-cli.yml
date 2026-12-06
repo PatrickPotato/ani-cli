@@ -1,0 +1,41 @@
+name: 'ani-cli shell checks'
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    paths:
+      - "ani-cli"
+      - "ani-cli-core"
+      - "ani-cli.cmd"
+      - "ani-cli.ps1"
+      - "ani-cli.1"
+
+jobs:
+  sh-checker:
+    name: Shellcheck + Shfmt
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Check shell errors
+      run: shellcheck --severity=error -s sh ani-cli ani-cli-core tests/sanity.sh
+    - name: Run syntax and compatibility tests
+      run: ./tests/sanity.sh --syntax
+      
+  check-exec:
+    name: Executable Bit
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: test exec bits
+      run: test -x "./ani-cli" && test -x "./ani-cli-core" && test -f "./ani-cli.cmd" && test -f "./ani-cli.ps1"
+
+  check-espanol-sources:
+    name: Spanish source scope
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Verify that only Spanish anime providers remain
+      run: |
+        ! grep -Eqi 'AniDB|AnimeX|PelisPlusHD|SPANISH|ENGLISH' ani-cli-core
+        ./tests/sanity.sh

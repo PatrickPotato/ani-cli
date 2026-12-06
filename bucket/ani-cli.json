@@ -1,0 +1,40 @@
+{
+    "version": "3.0.10",
+    "description": "Cliente de terminal en español para buscar anime",
+    "homepage": "https://github.com/Gildedboy/ani-cli-mx",
+    "license": "GPL-3.0-or-later",
+    "depends": [
+        "git",
+        "curl",
+        "grep",
+        "sed",
+        "fzf",
+        "extras/mpv"
+    ],
+    "suggest": {
+        "downloads": [
+            "aria2",
+            "ffmpeg",
+            "yt-dlp"
+        ],
+        "subtitle skipping": "ani-skip",
+        "AnimeAV1 Voe links": "python",
+        "alternate player": "extras/vlc"
+    },
+    "url": [
+        "https://raw.githubusercontent.com/Gildedboy/ani-cli-mx/refs/heads/main/ani-cli-core",
+        "https://raw.githubusercontent.com/Gildedboy/ani-cli-mx/refs/heads/main/ani-cli.ps1"
+    ],
+    "hash": [
+        "7c4e4f78b9fe1261345db58c6c47e1ad727155eba85a5be2abd382ec2c223486",
+        "ea8bba2d852ec7ea6a025447198f9c6e2cf514dad4b4a61d68b07f9487abc9b8"
+    ],
+    "bin": "ani-cli.ps1",
+    "checkver": "github",
+    "autoupdate": {
+        "url": [
+            "https://raw.githubusercontent.com/Gildedboy/ani-cli-mx/refs/tags/v$version/ani-cli-core",
+            "https://raw.githubusercontent.com/Gildedboy/ani-cli-mx/refs/tags/v$version/ani-cli.ps1"
+        ]
+    }
+}

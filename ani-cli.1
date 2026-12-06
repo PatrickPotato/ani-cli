@@ -1,0 +1,112 @@
+.TH "ANI-CLI" "1" "December 2026" "ani-cli 3.0.10" "Comandos de usuario"
+.SH NOMBRE
+ani-cli \- buscar y reproducir anime desde la terminal
+.SH SINOPSIS
+.B ani-cli
+[\fIOPCIONES\fR] [\fIBÚSQUEDA\fR]
+.SH DESCRIPCIÓN
+Busca anime en fuentes en español, permite elegir un título y uno o varios episodios, y reproduce o descarga el contenido. Las fuentes integradas son JKAnime y AnimeAV1. La aplicación conserva un historial para continuar viendo.
+.PP
+Si se ejecuta sin una búsqueda, abre el cuadro de búsqueda. En fzf, Esc vuelve al paso anterior y Ctrl-C cierra la aplicación. La selección múltiple permite escoger un rango de episodios.
+.SH OPCIONES
+.TP
+.BR \-c ", " \-\-continue
+Continuar desde el historial.
+.TP
+.BR \-d ", " \-\-download
+Descargar el episodio en lugar de reproducirlo.
+.TP
+.BR \-D ", " \-\-delete
+Borrar el historial.
+.TP
+.BR \-l ", " \-\-logview
+Mostrar los registros.
+.TP
+.BR \-s ", " \-\-syncplay
+Usar Syncplay para ver con otras personas.
+.TP
+.BR \-S ", " \-\-select-nth " " N
+Elegir el resultado número N.
+.TP
+.BR \-q ", " \-\-quality " " CALIDAD
+Indicar la calidad de video. La calidad predeterminada es \fBbest\fR.
+.TP
+.BR \-v ", " \-\-vlc
+Usar VLC como reproductor.
+.TP
+.BR \-V ", " \-\-version
+Mostrar la versión.
+.TP
+.BR \-h ", " \-\-help
+Mostrar la ayuda.
+.TP
+.BR \-e ", " \-\-episode ", " \-r ", " \-\-range " " EPISODIOS
+Indicar un episodio o un rango, por ejemplo \fB5\fR o \fB5-7\fR.
+.TP
+.B \-\-dub
+Elegir la versión doblada cuando esté disponible.
+.TP
+.B \-\-rofi
+Usar rofi en lugar de fzf.
+.TP
+.B \-\-dmenu
+Usar dmenu en lugar de fzf.
+.TP
+.B \-\-skip
+Saltar la introducción con ani-skip (solo mpv).
+.TP
+.B \-\-no-detach
+Mantener mpv en primer plano.
+.TP
+.B \-\-exit-after-play
+Salir después de reproducir y devolver el código de salida del reproductor.
+.TP
+.BR \-N ", " \-\-nextep-countdown
+Mostrar información del próximo episodio.
+.TP
+.BR \-U ", " \-\-update
+Actualizar el script desde este proyecto; en instalaciones Scoop, delega la actualización a Scoop.
+.SH DEPENDENCIAS
+Se requieren curl, sed, grep, awk, fzf y un reproductor compatible, normalmente mpv. Se puede usar rofi o dmenu en lugar de fzf. La opción de descarga requiere yt-dlp o ffmpeg para listas HLS; los enlaces directos requieren aria2.
+.PP
+Python 3 es opcional y se usa para decodificar ciertos enlaces de AnimeAV1. ani-skip es necesario para la opción \fB\-\-skip\fR.
+patch se necesita para actualizar una instalación manual con \fB\-U\fR. Si timeout o gtimeout no está instalado, se omiten los límites de tiempo de algunas comprobaciones.
+.SH VARIABLES DE ENTORNO
+.TP
+.B ANI_CLI_PLAYER
+Define el reproductor. También puede establecerse en \fBdebug\fR para mostrar los enlaces sin reproducirlos.
+.TP
+.B ANI_CLI_QUALITY
+Define la calidad predeterminada; \fB\-q\fR tiene prioridad.
+.TP
+.B ANI_CLI_MODE
+Define el modo predeterminado: \fBsub\fR o \fBdub\fR.
+.TP
+.B ANI_CLI_DOWNLOAD_DIR
+Define la carpeta de descarga. Por defecto es el directorio actual.
+.TP
+.B ANI_CLI_HIST_DIR
+Define dónde se guarda el historial.
+.TP
+.B ANI_CLI_EXTERNAL_MENU
+Define el menú: \fB0\fR para fzf, \fB1\fR para rofi o \fB2\fR para dmenu.
+.TP
+.B ANI_CLI_LOG
+Activa (\fB1\fR) o desactiva (\fB0\fR) el registro de episodios reproducidos.
+.TP
+.B ANI_CLI_RESOLVER_TIMEOUT / ANI_CLI_PROBE_TIMEOUT
+Definen los límites de tiempo, en segundos, para consultas y comprobaciones de enlaces.
+.TP
+.B ANI_CLI_UPDATE_URL
+Sobrescribe la URL de actualización para instalaciones manuales.
+.SH EJEMPLOS
+.nf
+ani-cli
+ani-cli blue lock
+ani-cli -e 5 one piece
+ani-cli -e 5-7 one piece
+ani-cli -q 720p blue lock
+ani-cli -d -e 2 cyberpunk edgerunners
+.fi
+.SH LICENCIA
+GPL-3.0-or-later. La atribución al proyecto original se conserva en el código fuente.
