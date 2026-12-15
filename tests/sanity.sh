@@ -29,7 +29,7 @@ test -f ani-cli.cmd
 test -f ani-cli.ps1
 test -f ani-cli.1
 
-printf 'jkanime:one-piece\tOne Piece\nanimeav1:one-piece\tOne Piece\n' >"$tmp_dir/history/ani-hsts"
+printf 'animeav1:one-piece\tOne Piece\njkanime:one-piece\tOne Piece\n' >"$tmp_dir/history/ani-hsts"
 ./ani-cli --delete
 [ ! -s "$tmp_dir/history/ani-hsts" ]
 
@@ -37,23 +37,19 @@ sed '/^# MAIN/,$d' ani-cli-core >"$tmp_dir/functions.sh"
 (
     . "$tmp_dir/functions.sh"
     search_animeav1_variants() { printf 'av1-slug\tAnimeAV1 title\n'; }
-    search_jkanime_variants() { printf 'jk-slug\tJKAnime title\n'; }
 
     results="$(search_anime example)"
     printf '%s\n' "$results" | grep -q '^animeav1:av1-slug'
-    printf '%s\n' "$results" | grep -q '^jkanime:jk-slug'
-    ! printf '%s\n' "$results" | grep -Eqi 'anidb|animex|pelisplus|\[(english|spanish)\]'
+    ! printf '%s\n' "$results" | grep -q '^jkanime:'
+    ! printf '%s\n' "$results" | grep -Eqi 'anidb|animex|pelisplus|jkanime|\[(english|spanish)\]'
     menu="$(printf '%s\n' "$results" | build_anime_menu)"
     ! printf '%s\n' "$menu" | grep -Eqi '\[(english|spanish)\]'
-    [ "$(site_name_from_ref jkanime:one-piece)" = jkanime ]
     [ "$(site_name_from_ref animeav1:one-piece)" = animeav1 ]
+    ! site_name_from_ref jkanime:one-piece
     ! site_name_from_ref anidb:one-piece
-    ! site_name_from_ref animex:one-piece
-    episodes_list_jkanime() { printf '1\n2\n'; }
-    episodes_list_animeav1() { printf '1\n'; }
-    [ "$(episodes_list_for_source jkanime jkanime:one-piece 'One Piece')" = "$(printf '1\n2')" ]
-    [ "$(episodes_list_for_source animeav1 animeav1:one-piece 'One Piece')" = 1 ]
-    ! episodes_list_for_source anidb anidb:one-piece 'One Piece'
+    episodes_list_animeav1() { printf '1\n2\n'; }
+    [ "$(episodes_list_for_source animeav1 animeav1:one-piece 'One Piece')" = "$(printf '1\n2')" ]
+    ! episodes_list_for_source jkanime jkanime:one-piece 'One Piece'
 
     links='1080 >https://video.test/1080.m3u8
 720 >https://video.test/720.m3u8

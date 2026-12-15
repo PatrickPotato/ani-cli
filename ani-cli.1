@@ -5,7 +5,7 @@ ani-cli \- buscar y reproducir anime desde la terminal
 .B ani-cli
 [\fIOPCIONES\fR] [\fIBÚSQUEDA\fR]
 .SH DESCRIPCIÓN
-Busca anime en fuentes en español, permite elegir un título y uno o varios episodios, y reproduce o descarga el contenido. Las fuentes integradas son JKAnime y AnimeAV1. La aplicación conserva un historial para continuar viendo.
+Busca anime en una fuente en español, permite elegir un título y uno o varios episodios, y reproduce o descarga el contenido. La fuente integrada es AnimeAV1. La aplicación conserva un historial para continuar viendo.
 .PP
 Si se ejecuta sin una búsqueda, abre el cuadro de búsqueda. En fzf, Esc vuelve al paso anterior y Ctrl-C cierra la aplicación. La selección múltiple permite escoger un rango de episodios.
 .SH OPCIONES
@@ -52,9 +52,6 @@ Usar rofi en lugar de fzf.
 .B \-\-dmenu
 Usar dmenu en lugar de fzf.
 .TP
-.B \-\-skip
-Saltar la introducción con ani-skip (solo mpv).
-.TP
 .B \-\-no-detach
 Mantener mpv en primer plano.
 .TP
@@ -67,9 +64,9 @@ Mostrar información del próximo episodio.
 .BR \-U ", " \-\-update
 Actualizar el script desde este proyecto; en instalaciones Scoop, delega la actualización a Scoop.
 .SH DEPENDENCIAS
-Se requieren curl, sed, grep, awk, fzf y un reproductor compatible, normalmente mpv. Se puede usar rofi o dmenu en lugar de fzf. La opción de descarga requiere yt-dlp o ffmpeg para listas HLS; los enlaces directos requieren aria2.
+Se requieren curl, sed, grep, awk, fzf y un reproductor compatible, normalmente mpv. Se puede usar rofi o dmenu en lugar de fzf. La opción de descarga requiere ffmpeg para listas HLS; los enlaces directos requieren aria2.
 .PP
-Python 3 es opcional y se usa para decodificar ciertos enlaces de AnimeAV1. ani-skip es necesario para la opción \fB\-\-skip\fR.
+Python 3 es opcional y se usa para decodificar ciertos enlaces de AnimeAV1.
 patch se necesita para actualizar una instalación manual con \fB\-U\fR. Si timeout o gtimeout no está instalado, se omiten los límites de tiempo de algunas comprobaciones.
 .SH VARIABLES DE ENTORNO
 .TP

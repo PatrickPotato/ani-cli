@@ -1,6 +1,6 @@
 # Desarrollo de ani-cli
 
-`ani-cli` es un script POSIX que busca episodios en JKAnime y AnimeAV1, resuelve los enlaces y los entrega al reproductor seleccionado.
+`ani-cli` es un script POSIX que busca episodios en AnimeAV1, resuelve los enlaces y los entrega al reproductor seleccionado.
 
 ## Requisitos para contribuir
 

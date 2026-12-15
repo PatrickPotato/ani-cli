@@ -14,10 +14,8 @@
     "suggest": {
         "downloads": [
             "aria2",
-            "ffmpeg",
-            "yt-dlp"
+            "ffmpeg"
         ],
-        "subtitle skipping": "ani-skip",
         "AnimeAV1 Voe links": "python",
         "alternate player": "extras/vlc"
     },
@@ -26,7 +24,7 @@
         "https://raw.githubusercontent.com/Gildedboy/ani-cli-mx/refs/heads/main/ani-cli.ps1"
     ],
     "hash": [
-        "7c4e4f78b9fe1261345db58c6c47e1ad727155eba85a5be2abd382ec2c223486",
+        "e0acd19a190e0fa6d0a09ea79456133a935f17fdc00e3a4e01f58cd112229dae",
         "ea8bba2d852ec7ea6a025447198f9c6e2cf514dad4b4a61d68b07f9487abc9b8"
     ],
     "bin": "ani-cli.ps1",

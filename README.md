@@ -1,10 +1,10 @@
 # ani-cli (español)
 
-Cliente de terminal para buscar y reproducir anime desde fuentes en español, **inspirado en [ani-cli](https://github.com/pystardust/ani-cli)** (proyecto original de pystardust).
+Cliente de terminal para buscar y reproducir anime desde una fuente en español, **inspirado en [ani-cli](https://github.com/pystardust/ani-cli)** (proyecto original de pystardust).
 
-Este proyecto mantiene la idea y el flujo de uso de ani-cli, pero adapta la experiencia para hispanohablantes: **la interfaz, los menús y las opciones están en español**, ya que el ani-cli original está disponible exclusivamente en inglés. También está orientado a fuentes en español (**JKAnime** y **AnimeAV1**).
+Este proyecto mantiene la idea y el flujo de uso de ani-cli, pero adapta la experiencia para hispanohablantes: **la interfaz, los menús y las opciones están en español**, ya que el ani-cli original está disponible exclusivamente en inglés. También está orientado a la fuente en español **AnimeAV1**.
 
-> Proyecto comunitario e independiente: no está afiliado a ani-cli original ni a JKAnime/AnimeAV1.
+> Proyecto comunitario e independiente: no está afiliado a ani-cli original ni a AnimeAV1.
 
 ## Qué hace
 
@@ -20,7 +20,9 @@ Este proyecto mantiene la idea y el flujo de uso de ani-cli, pero adapta la expe
 - `fzf` (menú interactivo por defecto)
 - Un reproductor compatible, normalmente `mpv`
 
-Opcionales (según lo que uses): `yt-dlp`, `ffmpeg`, `aria2`, `rofi`/`dmenu`, `ani-skip`, `patch`.
+Para descargas: `ffmpeg` (HLS/m3u8) y/o `aria2` (enlaces directos).
+
+Opcionales: `rofi`/`dmenu` (menú alternativo), `python3` (algunos enlaces de AnimeAV1), `patch` (actualización manual).
 
 ## Instalación (Linux)
 
@@ -80,7 +82,6 @@ ani-cli -d -e 2 "cyberpunk"     # descargar
 | `-e`, `--episode`, `-r`, `--range` | Indicar episodios (ej. `5` o `5-7`) |
 | `--dub` | Preferir versión doblada cuando esté disponible |
 | `--rofi`, `--dmenu` | Usar rofi o dmenu en lugar de fzf |
-| `--skip` | Saltar introducción con ani-skip (mpv) |
 | `--no-detach` | Mantener mpv en primer plano |
 | `--exit-after-play` | Salir al terminar la reproducción |
 | `-N`, `--nextep-countdown` | Mostrar info del próximo episodio |
