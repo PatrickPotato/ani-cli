@@ -135,14 +135,29 @@ update_script() {
         exit $?
     fi
     dep_ch "patch"
-    update="$(curl -fsSL -A "$agent" "$update_url")" || die "Error de conexión al buscar actualizaciones"
-    update="$(printf '%s\n' "$update" | diff -u "$0" -)"
-    if [ -z "$update" ]; then
+    case "$update_url" in
+        https://*) ;;
+        *) die "La URL de actualización debe usar HTTPS. Define ANI_CLI_UPDATE_URL con una URL oficial." ;;
+    esac
+    update_tmp="$(mktemp "${TMPDIR:-/tmp}/ani-cli-update.XXXXXX")" || die "No se pudo crear un archivo temporal"
+    if ! curl -fsSL --proto '=https' --tlsv1.2 -A "$agent" "$update_url" -o "$update_tmp"; then
+        rm -f "$update_tmp"
+        die "Error de conexión al buscar actualizaciones (fuente: $update_url)"
+    fi
+    if [ ! -s "$update_tmp" ] || ! head -n 1 "$update_tmp" | grep -q '^#!/bin/sh'; then
+        rm -f "$update_tmp"
+        die "La actualización descargada no parece válida. Revisa ANI_CLI_UPDATE_URL."
+    fi
+    diff_out="$(diff -u "$0" "$update_tmp" 2>/dev/null || true)"
+    if [ -z "$diff_out" ]; then
+        rm -f "$update_tmp"
         printf "El script está actualizado.\n"
     else
-        if printf '%s\n' "$update" | patch "$0" -; then
+        if printf '%s\n' "$diff_out" | patch "$0" -; then
+            rm -f "$update_tmp"
             printf "El script se actualizó.\n"
         else
+            rm -f "$update_tmp"
             die "No se pudo actualizar el script."
         fi
     fi
@@ -152,7 +167,7 @@ update_script() {
 is_windows() {
     [ "${ANI_CLI_WINDOWS:-0}" = "1" ] && return 0
     case "$(uname -s 2>/dev/null)" in
-        MINGW* | MSYS*) return 0 ;;
+        MINGW* | MSYS* | CYGWIN*) return 0 ;;
         *) return 1 ;;
     esac
 }
@@ -1515,7 +1530,15 @@ animeav1_refr="https://animeav1.com"
 animeav1_slug=""
 animeav1_slug_key=""
 debug_mode=0
-update_url="${ANI_CLI_UPDATE_URL:-https://raw.githubusercontent.com/Gildedboy/ani-cli-mx/main/ani-cli-core}"
+# Update URL: user override > install-time baked URL > repo default.
+# The installer may replace __ANI_CLI_DEFAULT_UPDATE_URL__ with a stable raw URL.
+update_url="${ANI_CLI_UPDATE_URL:-__ANI_CLI_DEFAULT_UPDATE_URL__}"
+case "$update_url" in
+    "__ANI_CLI_DEFAULT_UPDATE_URL__")
+        # Fallback: honor the original repo's published location when known.
+        update_url="https://raw.githubusercontent.com/Gildedboy/ani-cli-mx/main/ani-cli-core"
+        ;;
+esac
 mode="${ANI_CLI_MODE:-sub}"
 download_dir="${ANI_CLI_DOWNLOAD_DIR:-.}"
 log_episode="${ANI_CLI_LOG:-1}"

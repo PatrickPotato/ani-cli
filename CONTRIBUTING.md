@@ -4,7 +4,7 @@
 
 - Mantén ejecutables los scripts correspondientes.
 - Actualiza `README.md` y `ani-cli.1` si cambian el comportamiento, las opciones, las dependencias o la instalación.
-- Mantén `ani-cli.cmd`, `ani-cli.ps1` y los manifiestos de distribución sincronizados con el launcher y sus rutas.
+- Mantén `ani-cli.cmd`, `ani-cli.ps1`, `install.sh`, `install.ps1` y los manifiestos de distribución sincronizados con el launcher y sus rutas.
 - No añadas dependencias sin una necesidad clara; revisa todos sus usos antes de retirar una.
 - Conserva las fuentes de anime en español y la atribución/licencia del proyecto original.
 - Mantén los cambios enfocados.

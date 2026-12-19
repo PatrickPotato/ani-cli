@@ -10,6 +10,9 @@ on:
       - "ani-cli.cmd"
       - "ani-cli.ps1"
       - "ani-cli.1"
+      - "install.sh"
+      - "install.ps1"
+      - "tests/sanity.sh"
 
 jobs:
   sh-checker:

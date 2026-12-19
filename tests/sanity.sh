@@ -4,7 +4,7 @@ set -eu
 repo_dir="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 cd "$repo_dir"
 
-sh -n ani-cli ani-cli-core tests/sanity.sh
+sh -n ani-cli ani-cli-core tests/sanity.sh install.sh
 
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT HUP INT TERM
@@ -28,10 +28,65 @@ test -x ani-cli-core
 test -f ani-cli.cmd
 test -f ani-cli.ps1
 test -f ani-cli.1
+test -f install.sh
+test -f install.ps1
+test -f docs/instalacion-windows.md
 
 printf 'animeav1:one-piece\tOne Piece\njkanime:one-piece\tOne Piece\n' >"$tmp_dir/history/ani-hsts"
 ./ani-cli --delete
 [ ! -s "$tmp_dir/history/ani-hsts" ]
+
+# install.sh safety surface (no network / no actual install)
+grep -q 'ANI_CLI_INSTALL_BASE_URL' install.sh
+grep -q -- '--proto' install.sh
+grep -q 'https://' install.sh
+grep -q 'ANI_CLI_INSTALL_MODE' install.sh
+! grep -q '^[[:space:]]*sudo ' install.sh
+
+# HTTPS enforcement
+set +e
+ANI_CLI_INSTALL_BASE_URL="http://127.0.0.1:9" HOME="$tmp_dir/home" sh ./install.sh >"$tmp_dir/install_http.out" 2>&1
+rc=$?
+set -e
+[ "$rc" -ne 0 ]
+grep -qi 'https' "$tmp_dir/install_http.out"
+[ ! -f "$tmp_dir/home/.local/bin/ani-cli" ]
+[ ! -f "$tmp_dir/home/.local/libexec/ani-cli/ani-cli-core" ]
+
+# idempotent local file install (exercises copy/chmod/mv path logic without network)
+install_tmp="$tmp_dir/install"
+mkdir -p "$install_tmp/src"
+cp ani-cli "$install_tmp/src/ani-cli"
+cp ani-cli-core "$install_tmp/src/ani-cli-core"
+cp ani-cli.1 "$install_tmp/src/ani-cli.1"
+cat > "$tmp_dir/install_harness.sh" <<'H'
+set -eu
+log() { :; }; warn() { :; }; die() { echo "$*" >&2; exit 1; }
+mkp() { dir="$1"; [ -d "$dir" ] && return 0; mkdir -p "$dir" 2>/dev/null || return 1; }
+install_file() { src="$1"; dest="$2"; mode="$3"; tmp="${dest}.tmp.$$"; cp "$src" "$tmp"; chmod "$mode" "$tmp"; mv -f "$tmp" "$dest"; }
+BIN_DIR="$HOME/.local/bin"; LIB_DIR="$HOME/.local/libexec/ani-cli"; MAN_DIR="$HOME/.local/share/man/man1"
+mkp "$BIN_DIR"; mkp "$LIB_DIR"; mkp "$MAN_DIR"
+install_file "$SRC/ani-cli-core" "$LIB_DIR/ani-cli-core" 755
+install_file "$SRC/ani-cli" "$BIN_DIR/ani-cli" 755
+install_file "$SRC/ani-cli.1" "$MAN_DIR/ani-cli.1" 644
+# idempotent second run
+install_file "$SRC/ani-cli-core" "$LIB_DIR/ani-cli-core" 755
+install_file "$SRC/ani-cli" "$BIN_DIR/ani-cli" 755
+install_file "$SRC/ani-cli.1" "$MAN_DIR/ani-cli.1" 644
+test -x "$BIN_DIR/ani-cli"
+test -x "$LIB_DIR/ani-cli-core"
+test -f "$MAN_DIR/ani-cli.1"
+H
+HOME="$install_tmp/home" SRC="$install_tmp/src" sh "$tmp_dir/install_harness.sh"
+[ -x "$install_tmp/home/.local/bin/ani-cli" ]
+[ -x "$install_tmp/home/.local/libexec/ani-cli/ani-cli-core" ]
+
+# Windows launcher surface checks
+grep -q 'ANI_CLI_SH' ani-cli.ps1
+grep -q 'ANI_CLI_SH' ani-cli.cmd
+grep -q 'shell POSIX' ani-cli.ps1
+grep -q 'shell POSIX' ani-cli.cmd
+
 
 sed '/^# MAIN/,$d' ani-cli-core >"$tmp_dir/functions.sh"
 (

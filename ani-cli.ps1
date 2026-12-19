@@ -1,13 +1,23 @@
 $ErrorActionPreference = "Stop"
 
 $bashCandidates = @()
+# Explicit override
+if ($env:ANI_CLI_SH) {
+    $bashCandidates += $env:ANI_CLI_SH
+}
+# Common POSIX sh runtimes on Windows (Git Bash, MSYS2, Cygwin, busybox)
 if ($env:GIT_INSTALL_ROOT) {
     $bashCandidates += (Join-Path $env:GIT_INSTALL_ROOT "bin\bash.exe")
+    $bashCandidates += (Join-Path $env:GIT_INSTALL_ROOT "usr\bin\bash.exe")
 }
 if ($env:SCOOP) {
     $bashCandidates += (Join-Path $env:SCOOP "apps\git\current\bin\bash.exe")
+    $bashCandidates += (Join-Path $env:SCOOP "apps\msys2\current\usr\bin\bash.exe")
+    $bashCandidates += (Join-Path $env:SCOOP "shims\bash.exe")
+    $bashCandidates += (Join-Path $env:SCOOP "shims\sh.exe")
 }
 $bashCandidates += (Join-Path $env:USERPROFILE "scoop\apps\git\current\bin\bash.exe")
+$bashCandidates += (Join-Path $env:USERPROFILE "scoop\apps\msys2\current\usr\bin\bash.exe")
 if ($env:SCOOP_GLOBAL) {
     $bashCandidates += (Join-Path $env:SCOOP_GLOBAL "apps\git\current\bin\bash.exe")
 }
@@ -16,14 +26,28 @@ if ($env:ProgramData) {
 }
 if ($env:ProgramFiles) {
     $bashCandidates += (Join-Path $env:ProgramFiles "Git\bin\bash.exe")
+    $bashCandidates += (Join-Path $env:ProgramFiles "Git\usr\bin\bash.exe")
+}
+if (${env:ProgramFiles(x86)}) {
+    $bashCandidates += (Join-Path ${env:ProgramFiles(x86)} "Git\bin\bash.exe")
 }
 if ($env:LocalAppData) {
     $bashCandidates += (Join-Path $env:LocalAppData "Programs\Git\bin\bash.exe")
 }
+# PATH fallbacks (bash/sh/busybox providing sh)
+foreach ($name in @('bash.exe','sh.exe','busybox.exe')) {
+    $cmd = Get-Command $name -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($cmd) { $bashCandidates += $cmd.Source }
+}
 
-$bashExe = $bashCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+$bashExe = $null
+foreach ($c in $bashCandidates) {
+    if ($c -and (Test-Path -LiteralPath $c)) { $bashExe = $c; break }
+}
 if (-not $bashExe) {
-    [Console]::Error.WriteLine("ani-cli necesita Git for Windows. Instálalo con: scoop install git")
+    [Console]::Error.WriteLine("ani-cli necesita un shell POSIX (bash/sh) para ejecutar el núcleo.")
+    [Console]::Error.WriteLine("Opciones: instala Git for Windows (winget install --id Git.Git -e / scoop install git) o MSYS2.")
+    [Console]::Error.WriteLine("También puedes definir ANI_CLI_SH con la ruta a bash.exe/sh.exe.")
     exit 1
 }
 
