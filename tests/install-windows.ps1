@@ -115,7 +115,8 @@ $output = & ani-cli -V
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $output
 '@
-    $output = & powershell.exe -NoProfile -ExecutionPolicy Restricted -Command $restrictedScript
+    $encodedScript = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($restrictedScript))
+    $output = & powershell.exe -NoProfile -ExecutionPolicy Restricted -EncodedCommand $encodedScript
     Assert-Equal '0' "$LASTEXITCODE" 'ani-cli no funcionó con la política de ejecución Restricted'
     Assert-Equal '3.0.10' (($output | Select-Object -First 1).ToString()) 'ani-cli no devolvió la versión esperada'
 
