@@ -11,7 +11,6 @@ Este proyecto mantiene la idea y el flujo de uso de ani-cli, pero adapta la expe
 - Buscar anime por nombre.
 - Elegir un resultado y seleccionar episodio(s).
 - Reproducir o descargar episodios.
-- Continuar desde el historial.
 - Elegir calidad, reproductor (mpv/VLC), modo doblado cuando esté disponible, etc.
 
 ## Requisitos
@@ -64,7 +63,7 @@ Remove-Item "$env:LOCALAPPDATA\Programs\ani-cli" -Recurse -Force
 # Opcional: quita %LOCALAPPDATA%\Programs\ani-cli\bin del PATH de usuario.
 ```
 
-En una instalación de sistema Linux/macOS, los mismos archivos están bajo `/usr/local` y requieren `sudo`. La desinstalación no borra historial ni configuración (`~/.local/state/ani-cli` o `%LOCALAPPDATA%\ani-cli`).
+En una instalación de sistema Linux/macOS, los mismos archivos están bajo `/usr/local` y requieren `sudo`. La desinstalación no borra datos existentes del usuario. Las versiones anteriores podían guardar un historial en `~/.local/state/ani-cli` (o `%LOCALAPPDATA%\ani-cli`); esta versión ya no lo lee ni lo escribe, y no lo elimina automáticamente. Puedes borrarlo manualmente si lo deseas.
 
 ### Solución de problemas
 
@@ -81,7 +80,6 @@ ani-cli                         # buscar de forma interactiva
 ani-cli "nombre del anime"      # buscar directamente
 ani-cli -e 5 one piece          # ver un episodio
 ani-cli -e 5-7 one piece        # ver un rango
-ani-cli -c                      # continuar desde historial
 ani-cli -d -e 2 "cyberpunk"     # descargar
 ```
 
@@ -89,9 +87,7 @@ ani-cli -d -e 2 "cyberpunk"     # descargar
 
 | Opción | Descripción |
 |---|---|
-| `-c`, `--continue` | Continuar desde el historial |
 | `-d`, `--download` | Descargar en lugar de reproducir |
-| `-D`, `--delete` | Borrar el historial |
 | `-l`, `--logview` | Mostrar registros |
 | `-s`, `--syncplay` | Reproducir con Syncplay |
 | `-S`, `--select-nth N` | Elegir el resultado número N |
@@ -113,7 +109,6 @@ ani-cli -d -e 2 "cyberpunk"     # descargar
 - `ANI_CLI_QUALITY`: calidad predeterminada (sobrescribible con `-q`).
 - `ANI_CLI_MODE`: `sub` o `dub`.
 - `ANI_CLI_DOWNLOAD_DIR`: carpeta de descargas (por defecto, el directorio actual).
-- `ANI_CLI_HIST_DIR`: carpeta de historial.
 - `ANI_CLI_EXTERNAL_MENU`: `0` fzf, `1` rofi, `2` dmenu.
 
 Para depurar resolución de enlaces sin abrir reproductor: `ANI_CLI_PLAYER=debug ani-cli ...`

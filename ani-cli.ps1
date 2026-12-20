@@ -68,7 +68,6 @@ foreach ($scoopRoot in $scoopRoots) {
 }
 $env:ANI_CLI_NAME = "ani-cli"
 $env:ANI_CLI_LOG_TAG = "ani-cli"
-$env:ANI_CLI_STATE_NAME = "ani-cli"
 
 & $bashExe $corePath @args
 exit $LASTEXITCODE

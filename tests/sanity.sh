@@ -11,19 +11,23 @@ done
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT HUP INT TERM
 
-export ANI_CLI_HIST_DIR="$tmp_dir/history"
 version="$(./ani-cli --version)"
 [ "$version" = "3.0.10" ]
-mkdir -p "$tmp_dir/history"
 
 help="$(./ani-cli --help)"
 printf '%s\n' "$help" | grep -q 'ani-cli \[opciones\]'
-printf '%s\n' "$help" | grep -q -- '--continue'
 printf '%s\n' "$help" | grep -q -- '--episode'
+if printf '%s\n' "$help" | grep -Eqi -- '--continue|--delete|historial'; then
+    printf 'Help contains removed history options or wording.\n' >&2
+    exit 1
+fi
 if printf '%s\n' "$help" | grep -Eqi 'ani-cli-mx|AniDB|AnimeX|PelisPlusHD|SPANISH|ENGLISH'; then
     printf 'Help contains a retired command name, provider, or language selector.\n' >&2
     exit 1
 fi
+
+XDG_STATE_HOME="$tmp_dir/state" ./ani-cli --help >/dev/null
+[ ! -e "$tmp_dir/state/ani-cli" ]
 
 test -x ani-cli
 test -x ani-cli-core
@@ -35,10 +39,6 @@ test -f install.ps1
 test -f tests/installer.sh
 test -f tests/install-windows.ps1
 test -f docs/instalacion-windows.md
-
-printf 'animeav1:one-piece\tOne Piece\njkanime:one-piece\tOne Piece\n' >"$tmp_dir/history/ani-hsts"
-./ani-cli --delete
-[ ! -s "$tmp_dir/history/ani-hsts" ]
 
 # install.sh safety surface (no network / no actual install)
 grep -q 'ANI_CLI_INSTALL_BASE_URL' install.sh

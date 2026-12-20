@@ -25,7 +25,7 @@
 .NOTES
   Este instalador NO requiere privilegios de administrador.
   No cambia la política de ejecución de PowerShell.
-  No borra configuración ni historial del usuario.
+  No borra datos ni configuración existentes del usuario.
   ani-cli-core sigue siendo un script POSIX: en Windows requiere Git Bash,
   MSYS2 u otro runtime bash/sh. Ver README para detalles.
 #>

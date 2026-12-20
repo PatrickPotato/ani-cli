@@ -14,5 +14,4 @@ fi
 
 export ANI_CLI_NAME="ani-cli"
 export ANI_CLI_LOG_TAG="ani-cli"
-export ANI_CLI_STATE_NAME="ani-cli"
 exec "$target" "$@"

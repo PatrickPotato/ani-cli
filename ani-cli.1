@@ -5,19 +5,13 @@ ani-cli \- buscar y reproducir anime desde la terminal
 .B ani-cli
 [\fIOPCIONES\fR] [\fIBÚSQUEDA\fR]
 .SH DESCRIPCIÓN
-Busca anime en una fuente en español, permite elegir un título y uno o varios episodios, y reproduce o descarga el contenido. La fuente integrada es AnimeAV1. La aplicación conserva un historial para continuar viendo.
+Busca anime en una fuente en español, permite elegir un título y uno o varios episodios, y reproduce o descarga el contenido. La fuente integrada es AnimeAV1. La aplicación no mantiene historial de reproducción.
 .PP
 Si se ejecuta sin una búsqueda, abre el cuadro de búsqueda. En fzf, Esc vuelve al paso anterior y Ctrl-C cierra la aplicación. La selección múltiple permite escoger un rango de episodios.
 .SH OPCIONES
 .TP
-.BR \-c ", " \-\-continue
-Continuar desde el historial.
-.TP
 .BR \-d ", " \-\-download
 Descargar el episodio en lugar de reproducirlo.
-.TP
-.BR \-D ", " \-\-delete
-Borrar el historial.
 .TP
 .BR \-l ", " \-\-logview
 Mostrar los registros.
@@ -81,9 +75,6 @@ Define el modo predeterminado: \fBsub\fR o \fBdub\fR.
 .TP
 .B ANI_CLI_DOWNLOAD_DIR
 Define la carpeta de descarga. Por defecto es el directorio actual.
-.TP
-.B ANI_CLI_HIST_DIR
-Define dónde se guarda el historial.
 .TP
 .B ANI_CLI_EXTERNAL_MENU
 Define el menú: \fB0\fR para fzf, \fB1\fR para rofi o \fB2\fR para dmenu.

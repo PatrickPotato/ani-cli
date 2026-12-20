@@ -3,7 +3,6 @@
 version_number="3.0.10"
 app_name="${ANI_CLI_NAME:-${0##*/}}"
 log_tag="${ANI_CLI_LOG_TAG:-$app_name}"
-hist_state_name="${ANI_CLI_STATE_NAME:-$app_name}"
 
 # UI
 
@@ -37,7 +36,7 @@ nth() {
     stdin=$(cat -)
     [ -z "$stdin" ] && return 1
     line_count="$(printf "%s\n" "$stdin" | wc -l | tr -d "[:space:]")"
-    [ "$line_count" -eq 1 ] && [ "${force_menu_selection:-0}" != "1" ] && \
+    [ "$line_count" -eq 1 ] && \
         printf "%s" "$stdin" | cut -f2,3 && return 0
     prompt="$1"
     multi_flag=""
@@ -74,12 +73,8 @@ help_info() {
     %s [opciones] [búsqueda] [opciones]
 
     Opciones:
-      -c, --continue
-        Continuar viendo desde el historial
       -d, --download
         Descargar el video en lugar de reproducirlo
-      -D, --delete
-        Borrar el historial
       -l, --logview
         Mostrar registros
       -s, --syncplay
@@ -187,14 +182,6 @@ posix_path_to_windows() {
         wslpath -m "$1"
     else
         printf '%s\n' "$1"
-    fi
-}
-
-default_hist_dir() {
-    if is_windows && [ -n "${LOCALAPPDATA:-}" ]; then
-        windows_path_to_posix "$LOCALAPPDATA/$hist_state_name"
-    else
-        printf '%s\n' "${XDG_STATE_HOME:-$HOME/.local/state}/$hist_state_name"
     fi
 }
 
@@ -1300,52 +1287,6 @@ episodes_list() {
 
 # PLAYING
 
-process_hist_entry() {
-    printf '%s\t%s\t%s\n' "$id" "$title" "$ep_no"
-}
-
-history_entries() {
-    seen_history_ids=" "
-    while IFS='	' read -r history_ep history_id history_title; do
-        [ -n "$history_id" ] || continue
-        case "$history_id" in
-            animeav1:*) ;;
-            *) continue ;;
-        esac
-        case "$seen_history_ids" in
-            *" $history_id "*) continue ;;
-        esac
-        seen_history_ids="${seen_history_ids}${history_id} "
-        printf '%s\t%s\t%s\n' "$history_id" "$history_title" "$history_ep"
-    done <"$histfile"
-}
-
-history_provider_label() {
-    case "$1" in
-        animeav1:*) printf '%s\n' "AnimeAV1" ;;
-        *) printf '%s\n' "Fuente desconocida" ;;
-    esac
-}
-
-clean_history_title() {
-    printf '%s\n' "$1" | sed -E 's/[[:space:]]*\([0-9.]+ episodios\)[[:space:]]*$//'
-}
-
-build_history_menu() {
-    history_menu_index=0
-    while IFS='	' read -r history_id history_title history_watched; do
-        [ -n "$history_id" ] || continue
-        history_menu_index=$((history_menu_index + 1))
-        history_label="$(clean_history_title "$history_title") [$(history_provider_label "$history_id")]"
-        printf '%s\t%s\t%s\n' "$history_menu_index" "$history_id" "$history_label"
-    done
-}
-
-last_watched_episode_for_current_anime() {
-    [ -f "$histfile" ] || return 0
-    awk -F '	' -v target="$id" '$2 == target { print $1; exit }' "$histfile"
-}
-
 select_episode() {
     stdin=$(cat -)
     [ -z "$stdin" ] && return 1
@@ -1357,8 +1298,6 @@ select_episode() {
         [ -n "$episode_entry" ] || continue
         episode_menu_index=$((episode_menu_index + 1))
         episode_label="$(episode_display_label "$episode_entry")"
-        # Marcador desactivado por diseño: no mostrar asterisco de último visto.
-        # [ -n "$mark_last_watched" ] && [ "$episode_entry" = "$mark_last_watched" ] && episode_label="$episode_entry *"
         episode_menu="${episode_menu}${episode_menu:+
 }${episode_menu_index}	${episode_entry}	${episode_label}"
     done <<EOF
@@ -1394,15 +1333,6 @@ EOF
 
 choose_episode() {
     select_episode
-}
-
-
-update_history() {
-    awk -F '	' -v OFS='	' -v target="$id" -v new_ep="$ep_no" -v new_title="$title" '
-        BEGIN { print new_ep, target, new_title }
-        NF && $2 != target { print }
-    ' "$histfile" >"${histfile}.new"
-    mv "${histfile}.new" "$histfile"
 }
 
 download() {
@@ -1460,7 +1390,6 @@ play_episode() {
         *) nohup $player_function "$episode" >/dev/null 2>&1 & ;;
     esac
     replay="$episode"
-    update_history
     unset episode
     [ "$use_external_menu" = "0" ] || wait
 }
@@ -1570,10 +1499,6 @@ if [ ! -t 0 ]; then
     command -v dmenu >/dev/null 2>&1 && use_external_menu=2
     command -v rofi >/dev/null 2>&1 && use_external_menu=1
 fi
-hist_dir="${ANI_CLI_HIST_DIR:-$(default_hist_dir)}"
-[ ! -d "$hist_dir" ] && mkdir -p "$hist_dir"
-histfile="$hist_dir/ani-hsts"
-[ ! -f "$histfile" ] && : >"$histfile"
 search="scrape"
 
 while [ $# -gt 0 ]; do
@@ -1606,14 +1531,9 @@ while [ $# -gt 0 ]; do
             index="$2"
             shift
             ;;
-        -c | --continue) search=history ;;
         -d | --download)
             [ "$player_function" = "iSH" ] && iSH_DownFix="--async-dns=false"
             player_function=download
-            ;;
-        -D | --delete)
-            : >"$histfile"
-            exit 0
             ;;
         -l | --logview)
             case "$(uname -s)" in
@@ -1668,9 +1588,7 @@ esac
 episode_argument="$ep_no"
 episode_argument_pending=1
 [ -z "$episode_argument" ] && episode_argument_pending=0
-navigation_context="search"
 app_state="search_results"
-[ "$search" = "history" ] && app_state="history"
 [ "$search" = "scrape" ] && [ -z "$query" ] && app_state="search_query"
 
 reset_provider_session_selection() {
@@ -1719,43 +1637,6 @@ while :; do
 
             title="$(printf '%s\n' "$anime_list" | title_for_anime_id "$id")"
             [ -z "$title" ] && title="$(printf '%s' "$result" | cut -f2)"
-            navigation_context="search"
-            reset_provider_session_selection
-            if [ "$episode_argument_pending" = "1" ]; then
-                ep_no="$episode_argument"
-                episode_argument_pending=0
-            else
-                ep_no=""
-            fi
-            app_state="episode_load"
-            ;;
-        history)
-            [ -s "$histfile" ] || die "No hay animes pendientes en el historial"
-            anime_list="$(history_entries)"
-            [ -n "$anime_list" ] || die "No hay animes pendientes en el historial"
-            app_state="history_menu"
-            ;;
-        history_menu)
-            if [ "$index" -eq "$index" ] 2>/dev/null; then
-                history_result="$(printf '%s' "$anime_list" | sed -n "${index}p")"
-                index=""
-            else
-                history_menu="$(printf '%s\n' "$anime_list" | build_history_menu)"
-                force_menu_selection=1
-                history_result="$(printf '%s' "$history_menu" | nth "Continuar viendo: ")"
-                menu_status=$?
-                force_menu_selection=0
-                [ "$menu_status" -eq 130 ] && exit 130
-                if [ "$menu_status" -eq 10 ]; then
-                    exit 0
-                fi
-            fi
-            result_id="$(printf '%s' "$history_result" | cut -f1)"
-            [ -n "$result_id" ] || exit 0
-            id="$result_id"
-
-            title="$(printf '%s\n' "$anime_list" | title_for_anime_id "$id")"
-            navigation_context="history"
             reset_provider_session_selection
             if [ "$episode_argument_pending" = "1" ]; then
                 ep_no="$episode_argument"
@@ -1777,7 +1658,7 @@ while :; do
                 menu_status=$?
                 [ "$menu_status" -eq 130 ] && exit 130
                 if [ "$menu_status" -eq 10 ]; then
-                    [ "$navigation_context" = "history" ] && app_state="history_menu" || app_state="search_result_menu"
+                    app_state="search_result_menu"
                     continue
                 fi
                 [ -n "$episode_choice" ] || exit 0

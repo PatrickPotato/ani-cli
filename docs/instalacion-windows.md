@@ -10,7 +10,7 @@ La instalación se hace con el comando de PowerShell de la sección **Instalaci�
 
 ## Cómo funciona
 
-El instalador descarga `ani-cli-core`, `ani-cli.ps1` y `ani-cli.cmd` desde la URL HTTPS oficial, los valida e instala en `%LOCALAPPDATA%\Programs\ani-cli\bin` y `...\lib`. No requiere administrador ni borra historial/configuración (`%LOCALAPPDATA%\ani-cli`).
+El instalador descarga `ani-cli-core`, `ani-cli.ps1` y `ani-cli.cmd` desde la URL HTTPS oficial, los valida e instala en `%LOCALAPPDATA%\Programs\ani-cli\bin` y `...\lib`. No requiere administrador ni borra datos existentes del usuario.
 
 En `bin` deja `ani-cli.cmd` (y `ani-cli-launcher.ps1` como apoyo). El archivo `ani-cli.ps1` se guarda en `lib`, no en `bin`, porque PowerShell prefiere `.ps1` sobre `.cmd` en el mismo directorio del PATH. Así `ani-cli` siempre llega al lanzador `.cmd`, que aplica `-ExecutionPolicy Bypass` solo a su proceso.
 
@@ -19,7 +19,6 @@ Deja `ani-cli.cmd` primero en el PATH de usuario si hace falta, sin duplicar ent
 ```powershell
 ani-cli --version
 ani-cli "one piece"
-ani-cli -c
 ```
 
 No hace falta escribir `ani-cli.ps1`.
@@ -43,7 +42,7 @@ Si una política de grupo corporativa bloquea incluso `-ExecutionPolicy Bypass`,
 - **Falta `fzf` o un reproductor:** instálalos y vuelve a ejecutar el instalador.
 - **Error de descarga:** el instalador usa HTTPS y `curl.exe`; revisa la conexión o ejecuta de nuevo el comando de instalación.
 - **Actualizar:** `ani-cli -U` o vuelve a ejecutar el comando de instalación.
-- **Desinstalar:** borra `%LOCALAPPDATA%\Programs\ani-cli` y, si quieres, quita su carpeta `bin` del PATH de usuario. El historial en `%LOCALAPPDATA%\ani-cli` se conserva.
+- **Desinstalar:** borra `%LOCALAPPDATA%\Programs\ani-cli` y, si quieres, quita su carpeta `bin` del PATH de usuario. Los datos de versiones anteriores en `%LOCALAPPDATA%\ani-cli` no se eliminan automáticamente; la versión actual ya no usa ese historial, pero puedes borrarlo manualmente si lo deseas.
 
 ## Limitaciones conocidas
 

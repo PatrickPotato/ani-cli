@@ -20,7 +20,7 @@
 #   ANI_CLI_INSTALL_NO_PATH   Set to 1 to skip editing the shell profile
 #   ANI_CLI_INSTALL_SKIP_DEPS Set to 1 to skip runtime dependency warnings
 #
-# The installer never deletes user history/configuration and never runs sudo.
+# The installer never deletes existing user data/configuration and never runs sudo.
 # A system install only happens when the script is already running as root.
 
 set -eu
