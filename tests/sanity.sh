@@ -4,7 +4,9 @@ set -eu
 repo_dir="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 cd "$repo_dir"
 
-sh -n ani-cli ani-cli-core tests/sanity.sh install.sh tests/installer.sh
+for script in ani-cli ani-cli-core tests/sanity.sh install.sh tests/installer.sh; do
+    sh -n "$script"
+done
 
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT HUP INT TERM
@@ -58,7 +60,9 @@ grep -q 'ani-cli-launcher.ps1' install.ps1
 
 # HTTPS enforcement
 set +e
-ANI_CLI_INSTALL_BASE_URL="http://127.0.0.1:9" HOME="$tmp_dir/home" sh ./install.sh >"$tmp_dir/install_http.out" 2>&1
+ANI_CLI_INSTALL_OS=Linux ANI_CLI_INSTALL_ARCH=x86_64 \
+    ANI_CLI_INSTALL_BASE_URL="http://127.0.0.1:9" HOME="$tmp_dir/home" \
+    sh ./install.sh >"$tmp_dir/install_http.out" 2>&1
 rc=$?
 set -e
 [ "$rc" -ne 0 ]
