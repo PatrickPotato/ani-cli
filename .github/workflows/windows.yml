@@ -9,6 +9,7 @@ on:
       - ani-cli-core
       - ani-cli.cmd
       - ani-cli.ps1
+      - install.ps1
       - tests/**
       - .github/workflows/windows.yml
   pull_request:
@@ -17,6 +18,7 @@ on:
       - ani-cli-core
       - ani-cli.cmd
       - ani-cli.ps1
+      - install.ps1
       - tests/**
       - .github/workflows/windows.yml
 
@@ -75,6 +77,10 @@ jobs:
           if ($version -ne "3.0.10") {
             throw "Unexpected ani-cli version: $version"
           }
+
+      - name: Run installer tests (isolated paths)
+        shell: powershell
+        run: .\tests\install-windows.ps1
 
       - name: Verify launcher argument forwarding
         shell: powershell

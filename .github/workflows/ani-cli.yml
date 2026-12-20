@@ -13,6 +13,8 @@ on:
       - "install.sh"
       - "install.ps1"
       - "tests/sanity.sh"
+      - "tests/installer.sh"
+      - "tests/install-windows.ps1"
 
 jobs:
   sh-checker:
@@ -21,9 +23,17 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     - name: Check shell errors
-      run: shellcheck --severity=error -s sh ani-cli ani-cli-core tests/sanity.sh
+      run: shellcheck --severity=error -s sh ani-cli ani-cli-core install.sh tests/sanity.sh tests/installer.sh
     - name: Run syntax and compatibility tests
       run: ./tests/sanity.sh --syntax
+
+  installer-tests:
+    name: Installer tests
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Run offline POSIX installer tests
+      run: ./tests/installer.sh
       
   check-exec:
     name: Executable Bit

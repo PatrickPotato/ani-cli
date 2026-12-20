@@ -4,7 +4,7 @@ set -eu
 repo_dir="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 cd "$repo_dir"
 
-sh -n ani-cli ani-cli-core tests/sanity.sh install.sh
+sh -n ani-cli ani-cli-core tests/sanity.sh install.sh tests/installer.sh
 
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT HUP INT TERM
@@ -30,6 +30,8 @@ test -f ani-cli.ps1
 test -f ani-cli.1
 test -f install.sh
 test -f install.ps1
+test -f tests/installer.sh
+test -f tests/install-windows.ps1
 test -f docs/instalacion-windows.md
 
 printf 'animeav1:one-piece\tOne Piece\njkanime:one-piece\tOne Piece\n' >"$tmp_dir/history/ani-hsts"
@@ -41,7 +43,18 @@ grep -q 'ANI_CLI_INSTALL_BASE_URL' install.sh
 grep -q -- '--proto' install.sh
 grep -q 'https://' install.sh
 grep -q 'ANI_CLI_INSTALL_MODE' install.sh
+grep -q 'ANI_CLI_INSTALL_OS' install.sh
+grep -q 'ANI_CLI_INSTALL_ARCH' install.sh
 ! grep -q '^[[:space:]]*sudo ' install.sh
+
+# install.ps1 and Windows launcher surface checks
+grep -q 'curl.exe' install.ps1
+grep -q 'ExecutionPolicy Bypass' install.ps1
+grep -q 'Merge-PathEntries' install.ps1
+grep -q 'ExecutionPolicy Bypass' ani-cli.cmd
+grep -q 'ani-cli.ps1' ani-cli.cmd
+grep -q 'ani-cli-launcher.ps1' ani-cli.cmd
+grep -q 'ani-cli-launcher.ps1' install.ps1
 
 # HTTPS enforcement
 set +e
@@ -83,9 +96,8 @@ HOME="$install_tmp/home" SRC="$install_tmp/src" sh "$tmp_dir/install_harness.sh"
 
 # Windows launcher surface checks
 grep -q 'ANI_CLI_SH' ani-cli.ps1
-grep -q 'ANI_CLI_SH' ani-cli.cmd
+grep -q 'ANI_CLI_PACKAGE_MANAGER' ani-cli.ps1
 grep -q 'shell POSIX' ani-cli.ps1
-grep -q 'shell POSIX' ani-cli.cmd
 
 
 sed '/^# MAIN/,$d' ani-cli-core >"$tmp_dir/functions.sh"

@@ -16,103 +16,63 @@ Este proyecto mantiene la idea y el flujo de uso de ani-cli, pero adapta la expe
 
 ## Requisitos
 
-- `curl`, `sed`, `grep`, `awk`
-- `fzf` (menú interactivo por defecto)
-- Un reproductor compatible, normalmente `mpv`
-
-Para descargas: `ffmpeg` (HLS/m3u8) y/o `aria2` (enlaces directos).
-
-Opcionales: `rofi`/`dmenu` (menú alternativo), `python3` (algunos enlaces de AnimeAV1), `patch` (actualización manual).
+- Linux/macOS: `curl`, `sed`, `grep`, `awk`, `fzf` y `mpv` (o `vlc`/`iina`).
+- Windows: Git for Windows (bash) o MSYS2, `curl.exe`, `fzf` y `mpv`/`vlc`.
+- Descargas: `ffmpeg` (HLS) y/o `aria2` (enlaces directos), opcionales.
+- Opcional: `rofi`/`dmenu` y `python3` para algunos enlaces de AnimeAV1.
 
 ## Instalación
 
-> Antes de ejecutar cualquier instalador, revisa su contenido. Los comandos de una sola línea descargan solo desde la URL que indiques; no uses fuentes no oficiales.
+Los comandos usan la ubicación oficial configurada por el proyecto (`PatrickPotato/ani-cli@main`). Instalan por usuario, sin `sudo` ni administrador.
 
-La URL base del instalador debe apuntar a una ubicación HTTPS que contenga `ani-cli`, `ani-cli-core`, `ani-cli.1` (y en Windows también `ani-cli.ps1`/`ani-cli.cmd`). Este repositorio no publica releases/URLs raw estables propias en su configuración actual; por eso el instalador usa una URL base configurable (`ANI_CLI_INSTALL_BASE_URL`) o, por defecto, la URL raw de GitHub del repo configurado (`ANI_CLI_INSTALL_REPO`, ref `ANI_CLI_INSTALL_REF`).
-
-### Linux / macOS (instalador)
-
-Inspeccionar y ejecutar:
-
-```sh
-curl -fsSL "https://raw.githubusercontent.com/PatrickPotato/ani-cli/main/install.sh" -o install.sh
-less install.sh
-sh install.sh
-```
-
-Una sola línea (equivalente, tras revisar la URL):
+Linux / macOS:
 
 ```sh
 curl -fsSL "https://raw.githubusercontent.com/PatrickPotato/ani-cli/main/install.sh" | sh
 ```
 
-Notas:
-- Instala por defecto en modo usuario (`~/.local/bin` y `~/.local/libexec/ani-cli`) para no requerir `sudo`.
-- Para instalación de sistema: `ANI_CLI_INSTALL_MODE=system sudo sh install.sh` (o ejecuta el script como root tras revisarlo).
-- Puedes fijar el origen: `ANI_CLI_INSTALL_BASE_URL=https://... ANI_CLI_INSTALL_REF=main sh install.sh`.
-- Verificación opcional de integridad: define `ANI_CLI_SHA256_CORE`, `ANI_CLI_SHA256_LAUNCHER`, `ANI_CLI_SHA256_MAN` o `ANI_CLI_INSTALL_SHA256_URL` (archivo tipo `sha256sum`).
-
-### Linux (manual)
-
-#### Sistema
-
-```sh
-git clone <URL-DE-ESTE-REPO> ani-cli
-cd ani-cli
-sudo install -Dm755 ani-cli-core /usr/lib/ani-cli/ani-cli-core
-sudo install -Dm755 ani-cli /usr/local/bin/ani-cli
-sudo install -Dm644 ani-cli.1 /usr/local/share/man/man1/ani-cli.1
-```
-
-#### Solo para tu usuario (sin sudo)
-
-```sh
-git clone <URL-DE-ESTE-REPO> ani-cli
-cd ani-cli
-install -Dm755 ani-cli-core "$HOME/.local/libexec/ani-cli/ani-cli-core"
-install -Dm755 ani-cli "$HOME/.local/bin/ani-cli"
-install -Dm644 ani-cli.1 "$HOME/.local/share/man/man1/ani-cli.1"
-```
-
-Asegúrate de que `~/.local/bin` esté en tu `PATH`.
-
-### Windows (PowerShell / CMD)
-
-Inspeccionar y ejecutar:
+Windows (PowerShell):
 
 ```powershell
-Invoke-WebRequest -Uri "https://raw.githubusercontent.com/PatrickPotato/ani-cli/main/install.ps1" -OutFile install.ps1
-Get-Content .\install.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
+curl.exe -fsSL "https://raw.githubusercontent.com/PatrickPotato/ani-cli/main/install.ps1" -o "$env:TEMP\ani-cli-install.ps1"; if ($LASTEXITCODE -eq 0) { powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\ani-cli-install.ps1" }; Remove-Item "$env:TEMP\ani-cli-install.ps1" -ErrorAction SilentlyContinue
 ```
 
-Instalación de una sola línea (descarga a archivo temporal y lo ejecuta, sin pipe directo a un shell):
+- Linux/macOS instala en `~/.local/bin`, `~/.local/libexec/ani-cli` y `~/.local/share/man/man1`; añade `~/.local/bin` a tu perfil de shell solo si falta. Para una instalación de sistema, ejecuta `ANI_CLI_INSTALL_MODE=system sudo sh install.sh` tras revisar el script.
+- Windows instala en `%LOCALAPPDATA%\Programs\ani-cli` y deja `ani-cli.cmd` primero en tu PATH de usuario si hace falta. Ejecuta `ani-cli` directamente; no escribas `ani-cli.ps1`. El lanzador aplica `-ExecutionPolicy Bypass` solo a su proceso hijo, sin cambiar la política del sistema.
+- Para revisar antes de ejecutar, descarga `install.sh` o `install.ps1` y ábrelo. Los scripts y gestores de paquetes existentes siguen disponibles.
 
-```powershell
-$f="$env:TEMP\ani-cli-install.ps1"; Invoke-WebRequest -Uri "https://raw.githubusercontent.com/PatrickPotato/ani-cli/main/install.ps1" -OutFile $f; powershell -NoProfile -ExecutionPolicy Bypass -File $f
-```
-
-El instalador coloca `ani-cli.cmd`, `ani-cli.ps1` y `ani-cli-core` en `%LOCALAPPDATA%\Programs\ani-cli\bin` y añade esa carpeta al PATH de usuario.
-
-Uso:
-
-```powershell
-ani-cli.cmd --version   # CMD
-ani-cli.ps1 --version   # PowerShell
-```
-
-#### Estado del soporte en Windows
-
-- **Comprobado en este cambio:** los launchers `.cmd`/`.ps1` arrancan desde PowerShell/CMD, reenvían argumentos y localizan `ani-cli-core`; el instalador de Windows copia archivos y configura PATH de usuario (validado por pruebas locales del script/lógica).
-- **Dependencia de runtime actual:** el núcleo (`ani-cli-core`) sigue siendo un script POSIX `sh` que usa utilidades POSIX (`sed`, `awk`, `grep`, `curl`, etc.). Para ejecutarlo en Windows hoy se necesita un runtime POSIX como **Git Bash** (Git for Windows) o MSYS2. Los launchers lo detectan automáticamente (`ANI_CLI_SH` permite forzarlo).
-- **No verificado como "nativo sin capa POSIX":** ejecutar la funcionalidad completa sin Git Bash/WSL/MSYS2 no es posible con la arquitectura actual. Portar el núcleo a PowerShell/cmd nativo sería un cambio grande y arriesgado; la alternativa segura aplicada aquí es instalación/lanzadores nativos de Windows + dependencia explícita de bash.
-- Funcionalidades que pueden variar en Windows: selección de reproductor (`mpv.exe`/`vlc.exe`), rutas, `nohup`/`setsid` (no usados en el modo normal de Windows), `logger`/`journalctl`, y herramientas opcionales no instaladas.
-
-### Probar sin instalar
+### Actualizar
 
 ```sh
-./ani-cli
+ani-cli -U
 ```
+
+También puedes volver a ejecutar el comando de instalación. La actualización usa la URL oficial guardada al instalar.
+
+### Desinstalar
+
+Linux/macOS (instalación de usuario):
+
+```sh
+rm -f ~/.local/bin/ani-cli ~/.local/libexec/ani-cli/ani-cli-core ~/.local/share/man/man1/ani-cli.1
+```
+
+Windows (PowerShell):
+
+```powershell
+Remove-Item "$env:LOCALAPPDATA\Programs\ani-cli" -Recurse -Force
+# Opcional: quita %LOCALAPPDATA%\Programs\ani-cli\bin del PATH de usuario.
+```
+
+En una instalación de sistema Linux/macOS, los mismos archivos están bajo `/usr/local` y requieren `sudo`. La desinstalación no borra historial ni configuración (`~/.local/state/ani-cli` o `%LOCALAPPDATA%\ani-cli`).
+
+### Solución de problemas
+
+- `ani-cli` no se encuentra: abre una terminal nueva. En Linux/macOS revisa `~/.local/bin` en `PATH`; en Windows, `%LOCALAPPDATA%\Programs\ani-cli\bin`.
+- PowerShell bloquea scripts: usa el comando de instalación de arriba o `ani-cli` directamente; `ani-cli.cmd` aplica la política solo a su proceso. No cambies la política global.
+- Windows sin bash: instala Git for Windows (`winget install --id Git.Git -e`) o MSYS2; puedes indicar `bash.exe`/`sh.exe` con `ANI_CLI_SH`.
+- Faltan `fzf`, `mpv`/`vlc` o `curl`: instálalos y vuelve a ejecutar el instalador.
+- Error de red o HTTPS: revisa la conexión; solo se descarga por HTTPS desde la URL oficial. Para usar otra fuente HTTPS: `ANI_CLI_INSTALL_BASE_URL=...`.
 
 ## Uso
 
@@ -124,33 +84,6 @@ ani-cli -e 5-7 one piece        # ver un rango
 ani-cli -c                      # continuar desde historial
 ani-cli -d -e 2 "cyberpunk"     # descargar
 ```
-
-### Desinstalación
-
-Linux/macOS (instalación de usuario):
-
-```sh
-rm -f ~/.local/bin/ani-cli
-rm -f ~/.local/libexec/ani-cli/ani-cli-core
-rm -f ~/.local/share/man/man1/ani-cli.1
-```
-
-Linux/macOS (instalación de sistema):
-
-```sh
-sudo rm -f /usr/local/bin/ani-cli
-sudo rm -f /usr/local/libexec/ani-cli/ani-cli-core
-sudo rm -f /usr/local/share/man/man1/ani-cli.1
-```
-
-Windows (PowerShell):
-
-```powershell
-Remove-Item "$env:LOCALAPPDATA\Programsni-cli" -Recurse -Force
-# opcional: quitar la entrada del PATH de usuario manualmente
-```
-
-La desinstalación no borra el historial/configuración del usuario (`~/.local/state/ani-cli` o `%LOCALAPPDATA%ni-cli`).
 
 ## Opciones
 

@@ -1,59 +1,52 @@
-# Instalación en Windows
+# Notas de Windows
 
-`ani-cli` en Windows usa los launchers nativos `ani-cli.cmd` (CMD) y `ani-cli.ps1` (PowerShell), pero el núcleo (`ani-cli-core`) sigue siendo un script POSIX `sh`.
+La instalación se hace con el comando de PowerShell de la sección **Instalación** del [README](../README.md). Este documento resume solo lo específico de Windows.
 
 ## Requisitos
 
-Obligatorios para ejecutar `ani-cli-core` hoy:
-- Git for Windows (proporciona `bash.exe`) o MSYS2. Los launchers detectan `bash.exe`/`sh.exe` automáticamente; también puedes definir `ANI_CLI_SH`.
-- `curl`, `sed`, `grep`, `awk` disponibles en el entorno bash (Git Bash incluye utilidades comunes; según la instalación puede faltar algo).
-- `fzf` para el menú interactivo.
-- Un reproductor: `mpv` (recomendado) o `vlc`.
+- Git for Windows (proporciona `bash.exe`) o MSYS2. Los lanzadores detectan `bash.exe`/`sh.exe`; puedes indicar otro runtime con `ANI_CLI_SH`.
+- `curl.exe` (incluido en Windows 10+) y `fzf`.
+- `mpv` (recomendado) o `vlc`. Opcionales: `ffmpeg` y `aria2`.
 
-Opcionales:
-- `ffmpeg` para descargas HLS.
-- `aria2` para descargas directas.
+## Cómo funciona
 
-## Instalación (recomendada)
+El instalador descarga `ani-cli-core`, `ani-cli.ps1` y `ani-cli.cmd` desde la URL HTTPS oficial, los valida e instala en `%LOCALAPPDATA%\Programs\ani-cli\bin` y `...\lib`. No requiere administrador ni borra historial/configuración (`%LOCALAPPDATA%\ani-cli`).
 
-Revisa el script antes de ejecutarlo:
+En `bin` deja `ani-cli.cmd` (y `ani-cli-launcher.ps1` como apoyo). El archivo `ani-cli.ps1` se guarda en `lib`, no en `bin`, porque PowerShell prefiere `.ps1` sobre `.cmd` en el mismo directorio del PATH. Así `ani-cli` siempre llega al lanzador `.cmd`, que aplica `-ExecutionPolicy Bypass` solo a su proceso.
+
+Deja `ani-cli.cmd` primero en el PATH de usuario si hace falta, sin duplicar entradas. Desde PowerShell o CMD se usa directamente:
 
 ```powershell
-Invoke-WebRequest -Uri "https://raw.githubusercontent.com/PatrickPotato/ani-cli/main/install.ps1" -OutFile install.ps1
-Get-Content .\install.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
+ani-cli --version
+ani-cli "one piece"
+ani-cli -c
 ```
 
-Una sola línea (descarga a archivo temporal y lo ejecuta):
+No hace falta escribir `ani-cli.ps1`.
 
-```powershell
-$f="$env:TEMP\ani-cli-install.ps1"; Invoke-WebRequest -Uri "https://raw.githubusercontent.com/PatrickPotato/ani-cli/main/install.ps1" -OutFile $f; powershell -NoProfile -ExecutionPolicy Bypass -File $f
+## Política de ejecución de PowerShell
+
+`ani-cli.cmd` invoca `ani-cli.ps1` con:
+
+```text
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ani-cli.ps1 ...
 ```
 
-## Verificación de procedencia
+`-ExecutionPolicy Bypass` se aplica solo a ese proceso hijo; no modifica la política del sistema ni la del usuario. Por eso `ani-cli` funciona aunque los `.ps1` estén bloqueados por la política `Restricted`. No hace falta ejecutar `Set-ExecutionPolicy` ni pedir permisos de administrador.
 
-- Descarga solo desde la URL oficial que elijas (`ANI_CLI_INSTALL_BASE_URL` o la URL raw del repositorio oficial).
-- Inspecciona el instalador antes de ejecutarlo (`Get-Content`, `less`, etc.).
-- Si publicas checksums SHA256, el instalador POSIX puede verificarlos con `ANI_CLI_INSTALL_SHA256_URL` o variables `ANI_CLI_SHA256_*`.
-- Comprueba la versión instalada: `ani-cli.cmd --version`.
-
-## Uso
-
-```powershell
-ani-cli.cmd --version
-ani-cli.cmd "one piece"
-ani-cli.ps1 -c
-```
-
-## Limitaciones conocidas
-
-- No hay binario nativo 100% PowerShell/CMD para el núcleo; se requiere bash POSIX.
-- El comportamiento de algunas herramientas externas depende de cómo estén instaladas en Windows (mpv/vlc, ffmpeg, aria2).
-- `-l/--logview` no está implementado para Windows.
-- La actualización automática (`-U`) en modo Scoop usa PowerShell; en instalación manual descarga desde `ANI_CLI_UPDATE_URL` (HTTPS).
+Si una política de grupo corporativa bloquea incluso `-ExecutionPolicy Bypass`, el lanzador no puede anularla; consulta al administrador en lugar de cambiar la política global.
 
 ## Solución de problemas
 
-- "ani-cli necesita un shell POSIX...": instala Git for Windows o define `ANI_CLI_SH`.
-- "No se encontró...": instala la dependencia faltante y asegúrate de que esté en PATH.
-- Si PowerShell bloquea scripts, usa `-ExecutionPolicy Bypass` solo para el instalador revisado o ajusta la política del usuario según tu entorno.
+- **`ani-cli` no se reconoce:** abre una terminal nueva para cargar el PATH. Comprueba que `%LOCALAPPDATA%\Programs\ani-cli\bin` esté en el PATH de usuario.
+- **"ani-cli necesita un shell POSIX..."**: instala Git for Windows (`winget install --id Git.Git -e`) o MSYS2, o define `ANI_CLI_SH` con la ruta a `bash.exe`.
+- **Falta `fzf` o un reproductor:** instálalos y vuelve a ejecutar el instalador.
+- **Error de descarga:** el instalador usa HTTPS y `curl.exe`; revisa la conexión o ejecuta de nuevo el comando de instalación.
+- **Actualizar:** `ani-cli -U` o vuelve a ejecutar el comando de instalación.
+- **Desinstalar:** borra `%LOCALAPPDATA%\Programs\ani-cli` y, si quieres, quita su carpeta `bin` del PATH de usuario. El historial en `%LOCALAPPDATA%\ani-cli` se conserva.
+
+## Limitaciones conocidas
+
+- No hay binario nativo PowerShell/CMD del núcleo: se requiere bash POSIX.
+- `-l/--logview` no está implementado para Windows.
+- La actualización automática usa Scoop cuando la instalación viene de Scoop; en instalación manual usa la URL oficial guardada al instalar.

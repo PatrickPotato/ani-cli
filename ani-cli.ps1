@@ -58,7 +58,14 @@ if (-not (Test-Path $corePath)) {
 }
 
 $env:ANI_CLI_WINDOWS = "1"
-$env:ANI_CLI_PACKAGE_MANAGER = "scoop"
+$scoopRoots = @($env:SCOOP, $env:SCOOP_GLOBAL)
+if ($env:ProgramData) { $scoopRoots += (Join-Path $env:ProgramData "scoop") }
+foreach ($scoopRoot in $scoopRoots) {
+    if ($scoopRoot -and ($PSScriptRoot -like (Join-Path $scoopRoot "apps\ani-cli\*"))) {
+        $env:ANI_CLI_PACKAGE_MANAGER = "scoop"
+        break
+    }
+}
 $env:ANI_CLI_NAME = "ani-cli"
 $env:ANI_CLI_LOG_TAG = "ani-cli"
 $env:ANI_CLI_STATE_NAME = "ani-cli"
