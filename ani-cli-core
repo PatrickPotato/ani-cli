@@ -1707,7 +1707,7 @@ while :; do
                     ;;
                 salir | '') cleanup; exit 0 ;;
             esac
-            [ -z "$ep_no" ] && die "Fuera de rango"
+            [ -z "$ep_no" ] && die "Anime Finalizado"
             play
             ;;
     esac
