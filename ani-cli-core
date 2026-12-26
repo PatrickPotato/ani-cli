@@ -1707,13 +1707,13 @@ while :; do
                     ;;
                 salir | '') cleanup; exit 0 ;;
             esac
-            [ -z "$ep_no" ] && die "Anime Finalizado"
+            [ -z "$ep_no" ] && die "Anime finalizado"
             play
             ;;
     esac
 done
 
-# Adaptación en español de ani-cli por Gildedboy
+# Adaptación al español de ani-cli por Patrick Potato
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
