@@ -1465,7 +1465,7 @@ update_url="${ANI_CLI_UPDATE_URL:-__ANI_CLI_DEFAULT_UPDATE_URL__}"
 case "$update_url" in
     "__ANI_CLI_DEFAULT_UPDATE_URL__")
         # Fallback: honor the original repo's published location when known.
-        update_url="https://raw.githubusercontent.com/Gildedboy/ani-cli-mx/main/ani-cli-core"
+        update_url="https://github.com/PatrickPotato/ani-cli/blob/main/ani-cli-core"
         ;;
 esac
 mode="${ANI_CLI_MODE:-sub}"
